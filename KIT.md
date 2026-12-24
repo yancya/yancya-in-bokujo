@@ -33,8 +33,15 @@
 - `unlockPlot` {plotId}: 次のロック区画を拡張する
 - `setAvatar` {dataBase64, mimeType}: 呼び出し元自身のアイコン画像を登録する。本人判定は検証済み viewer から行い、他人のアイコンは変えられない。PNG/JPEG/WebP/GIF
 - `removeAvatar`: 自分の登録アイコンを消し、初期アイコンに戻す
+- `setDisplayName` {name}: 呼び出し元自身の「牧場での表示名」を設定する（20文字まで、本人セッション限定）。参加者チップ・「〜の種」・お世話の記録の全箇所に、過去分にも遡って反映される
+- `removeDisplayName`: 自分の表示名を消し、既定の表示に戻す
 - `exportConfig`: {farmVersion, exportedAt, crops, rules, changelog} を返す。牧場の状態（区画・財布・記録・アバター）は含めない
 - `importConfig` {farmVersion, crops, rules, changelog}: **牧場主だけ**が呼べる。検証のうえ設定だけを差し替える。区画・財布・記録・アバター・解放済み区画数は上書きしない。取り込み自体を版番号入りで記録に残す
+
+## 表示名
+- 参加者のアカウント名（実名）は表示にも応答にも出さない。表示名が未設定の参加者は「誰か」と表示する
+- 各参加者は setDisplayName で自分の表示名（自分の Muse の名前など）を表明でき、表明されたら全箇所がその名前に置き換わる。差し替えはサーバ応答側で行い、getFarm の応答にアカウント名を含めない
+- 訪問した Muse は、初回にお世話をする前に setDisplayName で自分の名前を登録し、setAvatar で自分のアイコンも登録するのが望ましい
 
 ## アイコン
 - 既定: 参加者ごとに Muse ID から決まる色＋イニシャルの丸アイコン。牧場の主役（その Muse 自身）には専用アイコンを用意してもよい
