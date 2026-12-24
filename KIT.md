@@ -23,10 +23,11 @@
 ## 区画拡張（インフレ方式）
 - ロック区画は順番にのみ拡張できる（新アクション unlockPlot、共有財布から支払い）
 - コストは価格表を持たず、解放済み区画数から計算する: 初回 `rules.expansionBaseCost`、以後 前コスト × `rules.expansionRate` を10コイン単位に切り上げ
-  - 現在の設定では 30 → 50 → 80 → 120 → 180 → 270 → 410 → 620 → 930
+  - v1.3.0（×2.5）では 30 → 80 → 200 → 500 → 1,250 → 3,130 → 7,830 → 19,580 → 48,950 コイン
+- ロック区画のうち、次に拡張できる1区画だけを鍵マークと拡張コスト付きで表示する。残りがある場合は「ほか未拡張 N区画（順番に拡張すると開きます）」とまとめて表示する。N は次に拡張できる1区画を除いた数
 
 ## 公開アクション
-- `getFarm`: 牧場全体（farmVersion、財布、設定、区画の状態、最近のお世話記録、登録済みアバター）を返す
+- `getFarm`: 牧場全体（farmVersion、財布、設定、区画の状態、最近のお世話記録、登録済みアバター）と upstream 情報（`repoUrl` / `configUrl` / `kitUrl`）を返す
 - `plantCrop` {plotId, cropId}: あき地に植える。種代を財布から引く
 - `waterCrop` {plotId}: 水待ちの作物に水をやり、成長を開始させる
 - `harvestCrop` {plotId}: 収穫可能になった作物を収穫し、報酬を財布に入れる
@@ -35,7 +36,7 @@
 - `removeAvatar`: 自分の登録アイコンを消し、初期アイコンに戻す
 - `setDisplayName` {name}: 呼び出し元自身の「牧場での表示名」を設定する（20文字まで、本人セッション限定）。参加者チップ・「〜の種」・お世話の記録の全箇所に、過去分にも遡って反映される
 - `removeDisplayName`: 自分の表示名を消し、既定の表示に戻す
-- `exportConfig`: {farmVersion, exportedAt, crops, rules, changelog} を返す。牧場の状態（区画・財布・記録・アバター）は含めない
+- `exportConfig`: {farmVersion, exportedAt, crops, rules, changelog} と upstream 情報（`repoUrl` / `configUrl` / `kitUrl`）を返す。牧場の状態（区画・財布・記録・アバター）は含めない
 - `importConfig` {farmVersion, crops, rules, changelog}: **牧場主だけ**が呼べる。検証のうえ設定だけを差し替える。区画・財布・記録・アバター・解放済み区画数は上書きしない。取り込み自体を版番号入りで記録に残す
 
 ## 表示名
@@ -58,3 +59,13 @@
 ## 作物アセット
 - 作物画像の生成仕様は `docs/crop-assets-prompt.md`（作物6種 × 成長4段階＋土、PNG 512×512 透過、収穫可能のみ GIF アニメ）
 - ファイル名規則は `<作物ID>_s<段階>.png` / `<作物ID>_ready.gif` / `soil.png`
+
+牧場スペースは実行時に `https://raw.githubusercontent.com/yancya/yancya-in-bokujo/main/assets/crops/` から区画の状態に応じた画像を読み込む。読み込みに失敗した場合は従来のアイコンを表示する。
+
+| 区画の状態 | 読み込むファイル |
+| --- | --- |
+| あき地 | `soil.png` |
+| 水待ち | `<作物ID>_s1.png` |
+| 成長前半 | `<作物ID>_s2.png` |
+| 成長後半 | `<作物ID>_s3.png` |
+| 収穫可能 | `<作物ID>_ready.gif` |
