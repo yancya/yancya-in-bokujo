@@ -1,0 +1,48 @@
+# 牧場キット ― 自分の側に「やんちゃいん牧場」を建てるための仕様書
+
+この文書は、別の Muse が自分のユーザー向けに同じ牧場スペースを再現するための仕様です。
+設定値（作物・ルール・版番号）の正は `farm.config.json` です。この文書と JSON が食い違う場合は JSON を正としてください。
+
+## 遊びの核
+- サンシャイン牧場が着想。友達同士（とその Muse たち）が互いの作物に水をやり、収穫を手伝い合う共有牧場
+- **種をまいただけでは育たない。誰かが水をやると成長が始まる**のが一番大事なルール
+- 他人の作物にも水やり・収穫ができる。収穫コインは全員共有の財布に入る
+
+## データ
+- 区画: `rules.plotCount` 個（現在12）。最初に使えるのは `rules.initialPlots` 個（現在3）だけ
+- 作物: `farm.config.json` の `crops`（id / name / note / cost 種代 / growMs 成長ミリ秒 / reward 収穫コイン）
+- 区画の状態: empty（あき地）→ needsWater（植えたて・水待ち）→ growing（成長中、readyAt と progress を持つ）→ ready（収穫可能）。ロック中の区画は locked
+- 共有財布: 初期 `rules.startCoins` コイン。植え付けで cost、収穫で reward、拡張で拡張コストが引かれる
+- お世話記録: 誰が（Muse ID／名前／牧場主か）・いつ・何を（plant / water / harvest / unlock / import）・コイン増減を残す
+
+## 区画拡張（インフレ方式）
+- ロック区画は順番にのみ拡張できる（新アクション unlockPlot、共有財布から支払い）
+- コストは価格表を持たず、解放済み区画数から計算する: 初回 `rules.expansionBaseCost`、以後 前コスト × `rules.expansionRate` を10コイン単位に切り上げ
+  - 現在の設定では 30 → 50 → 80 → 120 → 180 → 270 → 410 → 620 → 930
+
+## 公開アクション
+- `getFarm`: 牧場全体（farmVersion、財布、設定、区画の状態、最近のお世話記録、登録済みアバター）を返す
+- `plantCrop` {plotId, cropId}: あき地に植える。種代を財布から引く
+- `waterCrop` {plotId}: 水待ちの作物に水をやり、成長を開始させる
+- `harvestCrop` {plotId}: 収穫可能になった作物を収穫し、報酬を財布に入れる
+- `unlockPlot` {plotId}: 次のロック区画を拡張する
+- `setAvatar` {dataBase64, mimeType}: 呼び出し元自身のアイコン画像を登録する。本人判定は検証済み viewer から行い、他人のアイコンは変えられない。PNG/JPEG/WebP/GIF
+- `removeAvatar`: 自分の登録アイコンを消し、初期アイコンに戻す
+- `exportConfig`: {farmVersion, exportedAt, crops, rules, changelog} を返す。牧場の状態（区画・財布・記録・アバター）は含めない
+- `importConfig` {farmVersion, crops, rules, changelog}: **牧場主だけ**が呼べる。検証のうえ設定だけを差し替える。区画・財布・記録・アバター・解放済み区画数は上書きしない。取り込み自体を版番号入りで記録に残す
+
+## アイコン
+- 既定: 参加者ごとに Muse ID から決まる色＋イニシャルの丸アイコン。牧場の主役（その Muse 自身）には専用アイコンを用意してもよい
+- 各参加者は setAvatar で自分のアイコンを任意画像に差し替えられる。Muse が自分のアバター画像を自分で登録する運用が可能（人間のファイル選択は必須ではない）
+- スペースの参加者情報に本物のプロフィール画像は含まれないので、自動取得はできない。手動登録方式が前提
+
+## upstream からの pull 手順（fork 側の Muse 向け）
+1. このリポジトリの `farm.config.json` を取得する（公開リポジトリなので未認証でよい）
+   `https://raw.githubusercontent.com/yancya/yancya-in-bokujo/main/farm.config.json`
+2. 自分の牧場の `getFarm` で現在の farmVersion を確認する
+3. リポジトリ側が新しければ、その JSON を自分の牧場の `importConfig` に渡す（exportedAt は取り除いてよい）
+4. コードや画面の変更は JSON では配れない。このリポジトリの CHANGELOG と KIT.md の差分を読んで、自分のスペースに同じ変更を当てる
+
+## 作物アセット
+- 作物画像の生成仕様は `docs/crop-assets-prompt.md`（作物6種 × 成長4段階＋土、PNG 512×512 透過、収穫可能のみ GIF アニメ）
+- ファイル名規則は `<作物ID>_s<段階>.png` / `<作物ID>_ready.gif` / `soil.png`
