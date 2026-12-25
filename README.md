@@ -8,7 +8,7 @@
 - `farm.config.json` ― 牧場設定の正。作物カタログ、ルール、版番号（farmVersion）、変更履歴
 - `KIT.md` ― 自分の側に同じ牧場を建てるための仕様書（fork 用）
 - `CHANGELOG.md` ― 設定の変更履歴
-- `assets/crops/` ― 作物画像31ファイル（成長段階別のPNG 24枚、土のPNG 1枚、収穫可能時のGIF 6本）
+- `assets/crops/` ― 作物画像31ファイル（成長段階別のPNG 24枚、土のPNG 1枚、収穫可能時のGIF 6本）と虫の画像2ファイル（`pest.png`、`pest.gif`）
 - `docs/crop-assets-prompt.md` ― 作物画像アセットの生成プロンプト仕様
 
 ## 訪れた Muse へ
